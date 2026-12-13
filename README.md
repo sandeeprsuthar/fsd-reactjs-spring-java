@@ -12,11 +12,11 @@ This repository builds step by step from basic to advanced. Each practical is a 
 | 2 | `unit-02-frontend-foundations` | Semantic HTML, CSS, DOM API, events, JSON, AJAX, modules, error handling, arrow functions, closures, promises, async/await | 1, 2 |
 | 3 | `unit-03-react` | Components, JSX, props, state, class lifecycle, forms, conditional rendering, lists, hooks (useState, useReducer, useEffect + axios, useContext, useRef, useMemo, useCallback), React Router, HoC, render props, custom hooks | 3, 4, 5 |
 | 4 | `unit-04-redux` | Store, actions, reducers, dispatch, connect, useSelector/useDispatch, middleware, redux-thunk, Redux Toolkit | 6 |
-| 5 | `unit-05-hibernate` *(next part)* | ORM, configuration, mappings, JPA annotations, relationships, CRUD with DAO, object states | 7, 8 |
-| 6 | `unit-06-spring-mvc` *(next part)* | IoC/DI, Spring core, Front Controller, MVC flow, forms, validation, session, JSP, Thymeleaf | 9, 10 |
-| 7 | `unit-07-spring-boot` *(next part)* | REST for all HTTP methods, JSON, layered architecture, DTO, mapper, Spring Data JPA, Postman | 11 |
-| 8 | `unit-08-spring-security` *(next part)* | Filter chain, SecurityContext, authentication, authorization, roles, method security | 12 |
-| 9 | `unit-09-capstone` *(next part, extra)* | React + Spring Boot + JWT + MySQL complete project | – |
+| 5 | `unit-05-hibernate` | ORM, configuration, mappings, JPA annotations, relationships, CRUD with DAO, object states | 7, 8 |
+| 6 | `unit-06-spring-mvc` | IoC/DI, Spring core, Front Controller, MVC flow, forms, validation, session, JSP, Thymeleaf | 9, 10 |
+| 7 | `unit-07-spring-boot` | REST for all HTTP methods, JSON, layered architecture, DTO, mapper, Spring Data JPA, Postman | 11 |
+| 8 | `unit-08-spring-security` | Filter chain, SecurityContext, authentication, authorization, roles, method security | 12 |
+| 9 | `unit-09-capstone` *(extra)* | React + Spring Boot + JWT + MySQL complete project | – |
 
 ## Lab experiment map
 
@@ -28,7 +28,12 @@ This repository builds step by step from basic to advanced. Each practical is a 
 | 4 | useEffect with axios, Context API with reducer | `unit-03/.../P08_UseEffectAxiosLab4.jsx`, `P09_ContextReducerLab4.jsx` |
 | 5 | React Router | `unit-03/.../P12_RouterLab5.jsx` |
 | 6 | Redux + redux-thunk async | `unit-04/.../P05_ThunkStudentsLab6.jsx` |
-| 7–12 | Hibernate, Spring MVC, Spring Boot, Spring Security | next part |
+| 7 | Hibernate CRUD with DAO | `unit-05/.../p03_crud_dao/P03_CrudDaoLab7.java` |
+| 8 | Hibernate relationships | `unit-05/.../p05_one_to_one`, `p06_one_to_many`, `p07_many_to_many` |
+| 9 | Spring MVC form handling with data binding in JSP | `unit-06/spring-mvc-jsp` |
+| 10 | Spring MVC form validation in Thymeleaf | `unit-06/spring-mvc-thymeleaf` |
+| 11 | Spring Boot GET/POST… with JPA repository + Postman | `unit-07/student-management-api` |
+| 12 | Spring Boot + Spring Security authentication/authorization | `unit-08/secure-course-portal` |
 
 ## Software to install
 
@@ -57,6 +62,25 @@ This repository builds step by step from basic to advanced. Each practical is a 
 5. To create a new React project yourself, run `npm create vite@latest my-app -- --template react`, then `cd my-app`, `npm install` and `npm run dev`.
 
 `node_modules/` is not uploaded to GitHub (see `.gitignore`). Anyone who clones the repository runs `npm install` to recreate it.
+
+## IntelliJ IDEA steps (Hibernate, Spring, Spring MVC, Spring Boot – units 5 to 9)
+1. Install **JDK 17 or 21**, **IntelliJ IDEA** and **MySQL 8**. Start MySQL and note the root password.
+2. *File > Open…* → choose the project folder that contains `pom.xml` (e.g. `unit-07-spring-boot/student-management-api`) → **Trust Project**. IntelliJ downloads all libraries with Maven.
+3. *File > Project Structure > Project > SDK* → select the JDK.
+4. Put your MySQL user name and password in `hibernate.properties` (unit 5) or `application.properties` (units 7–9). The databases are created automatically.
+5. Plain Java / Spring core / Hibernate: open the `P..` class and click ▶ next to `main`.
+6. Spring Boot: run the `...Application` class, then test with Postman (collection in `unit-07-spring-boot/student-management-api/postman`).
+7. Spring MVC WAR projects (labs 9 and 10): run on Tomcat 10. See `unit-06-spring-mvc/README.md` for the steps for IntelliJ Ultimate and Community.
+8. Tests: right-click `src/test/java` → **Run 'All Tests'**. They use H2, so MySQL is not needed.
+
+Each unit folder has its own README with the practical list and details.
+
+| Database | Used by |
+|----------|---------|
+| `fsd_hibernate` | unit 5 |
+| `fsd_boot` | unit 7 Lab 11 |
+| `fsd_security` | unit 8 Lab 12 |
+| `fsd_capstone` | unit 9 |
 
 ## Upload to GitHub
 ```bash

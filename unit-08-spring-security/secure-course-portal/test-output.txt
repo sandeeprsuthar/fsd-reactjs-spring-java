@@ -1,0 +1,6 @@
+Output of: mvn test   (uses the H2 in-memory database). Author: sandeeprsuthar
+
+[INFO] Running com.sandeeprsuthar.security.SecurityRulesTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.572 s -- in com.sandeeprsuthar.security.SecurityRulesTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<!-- Applications submitted from this browser session (th:each, th:if/th:unless). Author: sandeeprsuthar -->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('My applications')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main>
+    <h1>My applications</h1>
+    <p th:if="${apps == null or apps.isEmpty()}">You have not applied yet.</p>
+    <table th:unless="${apps == null or apps.isEmpty()}">
+        <tr><th>#</th><th>Name</th><th>Roll no</th><th>Domain</th><th>Start</th></tr>
+        <tr th:each="a, st : ${apps}">
+            <td th:text="${st.count}"></td><td th:text="${a.fullName}"></td><td th:text="${a.rollNo}"></td>
+            <td th:text="${domains[a.domain]}"></td><td th:text="${a.startDate}"></td>
+        </tr>
+    </table>
+</main>
+</body>
+</html>

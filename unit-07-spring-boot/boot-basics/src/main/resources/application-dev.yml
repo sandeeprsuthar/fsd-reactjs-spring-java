@@ -1,0 +1,7 @@
+# Settings used only when the "dev" profile is active. Author: sandeeprsuthar
+app:
+  greeting: Hello from DEV
+logging:
+  level:
+    root: warn
+    org.springframework.boot.web.embedded.tomcat: info

@@ -1,0 +1,8 @@
+# Settings used only when the "prod" profile is active (java -jar app.jar --spring.profiles.active=prod). Author: sandeeprsuthar
+server:
+  port: 8080
+app:
+  greeting: Welcome
+college:
+  admission:
+    open: false

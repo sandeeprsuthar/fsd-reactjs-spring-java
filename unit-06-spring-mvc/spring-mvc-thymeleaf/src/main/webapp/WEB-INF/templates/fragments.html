@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<!-- Reusable fragments (header / navigation). Author: sandeeprsuthar -->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="author" content="sandeeprsuthar">
+    <title th:text="${title}">Internship Portal</title>
+    <link rel="stylesheet" th:href="@{/static/style.css}">
+</head>
+<body>
+<nav th:fragment="nav">
+    <strong>DDU Internship Portal</strong>
+    <a th:href="@{/apply}">Apply</a>
+    <a th:href="@{/my-applications}">My applications</a>
+</nav>
+</body>
+</html>

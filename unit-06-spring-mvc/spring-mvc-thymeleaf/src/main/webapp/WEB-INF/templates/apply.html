@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!--
+  Lab 10 - Thymeleaf form bound to the "application" object.
+    th:object="${application}"  form-backing object
+    th:field="*{fullName}"      sets id, name and value (and keeps the typed value after an error)
+    th:errors="*{fullName}"     prints that field's error messages
+    #fields.hasErrors('x')      true when the field has an error -> add a red border with th:classappend
+  Author: sandeeprsuthar
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Apply for internship')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main>
+    <h1>Summer internship 2027 - application</h1>
+    <div class="alert" th:if="${#fields.hasErrors('${application.*}')}">
+        Please fix <strong th:text="${#fields.errors('${application.*}').size()}">0</strong> error(s) below.
+    </div>
+    <form th:action="@{/apply}" th:object="${application}" method="post" class="card grid" novalidate>
+        <div><label for="fullName">Full name</label>
+            <input th:field="*{fullName}" th:classappend="${#fields.hasErrors('fullName')} ? 'invalid'">
+            <span class="error" th:errors="*{fullName}"></span></div>
+        <div><label for="rollNo">Roll number</label>
+            <input th:field="*{rollNo}" placeholder="22IT001" th:classappend="${#fields.hasErrors('rollNo')} ? 'invalid'">
+            <span class="error" th:errors="*{rollNo}"></span></div>
+        <div><label for="email">College email</label>
+            <input th:field="*{email}" th:classappend="${#fields.hasErrors('email')} ? 'invalid'">
+            <span class="error" th:errors="*{email}"></span></div>
+        <div><label for="mobile">Mobile</label>
+            <input th:field="*{mobile}" th:classappend="${#fields.hasErrors('mobile')} ? 'invalid'">
+            <span class="error" th:errors="*{mobile}"></span></div>
+        <div><label for="cgpa">CGPA</label>
+            <input th:field="*{cgpa}" th:classappend="${#fields.hasErrors('cgpa')} ? 'invalid'">
+            <span class="error" th:errors="*{cgpa}"></span></div>
+        <div><label for="dateOfBirth">Date of birth</label>
+            <input type="date" th:field="*{dateOfBirth}" th:classappend="${#fields.hasErrors('dateOfBirth')} ? 'invalid'">
+            <span class="error" th:errors="*{dateOfBirth}"></span></div>
+        <div><label for="domain">Domain</label>
+            <select th:field="*{domain}" th:classappend="${#fields.hasErrors('domain')} ? 'invalid'">
+                <option value="">-- choose --</option>
+                <option th:each="d : ${domains}" th:value="${d.key}" th:text="${d.value}"></option>
+            </select>
+            <span class="error" th:errors="*{domain}"></span></div>
+        <div><label for="startDate">Start date</label>
+            <input type="date" th:field="*{startDate}" th:classappend="${#fields.hasErrors('startDate')} ? 'invalid'">
+            <span class="error" th:errors="*{startDate}"></span></div>
+        <div><label for="durationMonths">Duration (months)</label>
+            <input type="number" th:field="*{durationMonths}" th:classappend="${#fields.hasErrors('durationMonths')} ? 'invalid'">
+            <span class="error" th:errors="*{durationMonths}"></span></div>
+        <div><label for="password">Portal password</label>
+            <input type="password" th:field="*{password}" th:classappend="${#fields.hasErrors('password')} ? 'invalid'">
+            <span class="error" th:errors="*{password}"></span></div>
+        <div><label for="confirmPassword">Confirm password</label>
+            <input type="password" th:field="*{confirmPassword}" th:classappend="${#fields.hasErrors('confirmPassword')} ? 'invalid'">
+            <span class="error" th:errors="*{confirmPassword}"></span></div>
+        <div class="full"><label class="inline"><input type="checkbox" th:field="*{acceptTerms}"> I accept the internship rules</label>
+            <span class="error" th:errors="*{acceptTerms}"></span></div>
+        <div class="full"><button type="submit">Submit application</button></div>
+    </form>
+</main>
+</body>
+</html>

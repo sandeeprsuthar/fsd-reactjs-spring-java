@@ -1,0 +1,36 @@
+/* Campus Event Hub styles. Author: sandeeprsuthar */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, "Segoe UI", Arial, sans-serif; background: #f1f5f9; color: #0f172a; }
+.nav { display: flex; align-items: center; gap: 24px; padding: 12px 24px; background: #312e81; color: #fff; }
+.nav a { color: #c7d2fe; text-decoration: none; margin-right: 14px; }
+.nav a.active { color: #fff; font-weight: 600; }
+.brand { color: #fff !important; font-weight: 700; font-size: 18px; }
+.user { margin-left: auto; display: flex; gap: 12px; align-items: center; }
+.role { background: #6366f1; padding: 2px 8px; border-radius: 99px; font-size: 11px; }
+.container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+.card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; }
+.narrow { max-width: 420px; margin: 20px auto; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin-top: 14px; }
+.two-col { display: grid; grid-template-columns: 1fr 1.3fr; gap: 16px; }
+.event h3 { margin: 8px 0 4px; }
+.event.mine { border: 2px solid #16a34a; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.space { justify-content: space-between; }
+.badge { background: #e0e7ff; color: #3730a3; padding: 2px 10px; border-radius: 99px; font-size: 12px; }
+.badge.ok { background: #dcfce7; color: #166534; }
+.bar { height: 8px; background: #e2e8f0; border-radius: 6px; overflow: hidden; }
+.bar div { height: 8px; }
+.muted { color: #64748b; font-size: 13px; }
+label { display: block; font-weight: 600; font-size: 14px; margin: 10px 0; }
+input, select { display: block; width: 100%; margin-top: 4px; padding: 8px; border: 1px solid #94a3b8; border-radius: 8px; font: inherit; }
+button { padding: 7px 14px; border: 1px solid #94a3b8; border-radius: 8px; background: #fff; cursor: pointer; font: inherit; }
+button.primary { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+button.danger { background: #dc2626; border-color: #dc2626; color: #fff; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.msg { padding: 10px 14px; border-radius: 8px; }
+.msg.ok { background: #dcfce7; color: #166534; }
+.msg.error { background: #fee2e2; color: #991b1b; }
+.field-error { display: block; color: #dc2626; font-weight: 400; font-size: 12px; margin-top: 3px; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { border-bottom: 1px solid #e2e8f0; padding: 8px; text-align: left; font-size: 14px; }
+th { background: #eef2ff; }

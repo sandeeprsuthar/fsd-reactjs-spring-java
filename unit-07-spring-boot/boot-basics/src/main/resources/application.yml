@@ -1,0 +1,28 @@
+# Spring Boot configuration (YAML). The same keys can be written in application.properties:
+#   server.port=8081   app.greeting=Hello   college.name=...
+# Author: sandeeprsuthar
+server:
+  port: 8081
+
+spring:
+  application:
+    name: boot-basics
+  profiles:
+    active: dev            # loads application-dev.yml on top of this file
+
+app:
+  greeting: Hello
+
+college:
+  name: Dharmsinh Desai University
+  city: Nadiad
+  departments: [IT, CE, EC, ME, CH]
+  admission:
+    max-seats: 120         # kebab-case in YAML -> maxSeats in Java (relaxed binding)
+    open: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,beans

@@ -1,0 +1,21 @@
+<%-- Common header included by every page. Author: sandeeprsuthar --%>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="author" content="sandeeprsuthar">
+    <title>Placement Portal</title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/static/style.css">
+</head>
+<body>
+<nav>
+    <strong>DDU Placement Portal</strong>
+    <a href="${pageContext.request.contextPath}/">Home</a>
+    <a href="${pageContext.request.contextPath}/students">Students</a>
+    <a href="${pageContext.request.contextPath}/students/register">Register</a>
+    <a href="${pageContext.request.contextPath}/students/shortlist">Shortlist</a>
+</nav>
+<main>
+<c:if test="${not empty success}"><p class="success">${success}</p></c:if>

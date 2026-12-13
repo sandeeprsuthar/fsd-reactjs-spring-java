@@ -1,0 +1,92 @@
+Postman collection run with newman (the command-line runner of Postman). Author: sandeeprsuthar
+Command: newman run Student-Management-API.postman_collection.json
+
+newman
+
+Student Management API (Lab 11) - sandeeprsuthar
+
+Root 1. List students (page 1, 5 per page)
+  GET http://localhost:8080/api/students [200 OK, 1.82kB, 184ms]
+  Pass  Status is 200
+  Pass  6 students in total
+
+Root 2. Filter IT students with CGPA >= 8, sorted by CGPA desc
+  GET http://localhost:8080/api/students?department=IT&minCgpa=8&sort=cgpa,desc [200 OK, 944B, 24ms]
+  Pass  Status is 200
+  Pass  only IT
+
+Root 3. Create student
+  POST http://localhost:8080/api/students [201 Created, 587B, 120ms]
+  Pass  Status is 201
+  Pass  Location header present
+
+Root 4. Create duplicate roll number (409)
+  POST http://localhost:8080/api/students [409 Conflict, 422B, 18ms]
+  Pass  Status is 409
+
+Root 5. Create with invalid data (400)
+  POST http://localhost:8080/api/students [400 Bad Request, 694B, 15ms]
+  Pass  Status is 400
+  Pass  6 field errors
+
+Root 6. Get student by id
+  GET http://localhost:8080/api/students/7 [200 OK, 527B, 17ms]
+  Pass  Status is 200
+
+Root 7. Get student by roll number
+  GET http://localhost:8080/api/students/roll/22it001 [200 OK, 527B, 8ms]
+  Pass  Status is 200
+
+Root 8. Search by name
+  GET http://localhost:8080/api/students/search?q=an [200 OK, 799B, 14ms]
+  Pass  Status is 200
+
+Root 9. Replace student (PUT)
+  PUT http://localhost:8080/api/students/7 [200 OK, 534B, 21ms]
+  Pass  Status is 200
+  Pass  department changed
+
+Root 10. Update only CGPA (PATCH)
+  PATCH http://localhost:8080/api/students/7 [200 OK, 533B, 12ms]
+  Pass  Status is 200
+  Pass  grade is O
+
+Root 11. Department statistics
+  GET http://localhost:8080/api/students/stats [200 OK, 531B, 18ms]
+  Pass  Status is 200
+
+Root 12. Delete student
+  DELETE http://localhost:8080/api/students/7 [204 No Content, 201B, 15ms]
+  Pass  Status is 204
+
+Root 13. Get deleted student (404)
+  GET http://localhost:8080/api/students/7 [404 Not Found, 419B, 5ms]
+  Pass  Status is 404
+
+Root 14. Wrong id type (400)
+  GET http://localhost:8080/api/students/abc [400 Bad Request, 409B, 6ms]
+  Pass  Status is 400
+
+Root 15. List departments
+  GET http://localhost:8080/api/departments [200 OK, 379B, 10ms]
+  Pass  Status is 200
+
+------------------------------------------------------------------
+|                         |          executed |           failed |
+--------------------------+-------------------+-------------------
+|              iterations |                 1 |                0 |
+--------------------------+-------------------+-------------------
+|                requests |                15 |                0 |
+--------------------------+-------------------+-------------------
+|            test-scripts |                15 |                0 |
+--------------------------+-------------------+-------------------
+|      prerequest-scripts |                 0 |                0 |
+--------------------------+-------------------+-------------------
+|              assertions |                21 |                0 |
+------------------------------------------------------------------
+| total run duration: 723ms                                      |
+------------------------------------------------------------------
+| total data received: 5.65kB (approx)                           |
+------------------------------------------------------------------
+| average response time: 32ms [min: 5ms, max: 184ms, s.d.: 48ms] |
+------------------------------------------------------------------

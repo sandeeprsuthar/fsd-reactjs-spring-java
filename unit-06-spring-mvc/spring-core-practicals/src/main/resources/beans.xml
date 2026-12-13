@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  P01 - XML configuration of the Spring IoC container: every <bean> is an object Spring creates and wires.
+  Author: sandeeprsuthar
+-->
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+                           https://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- setter (property) injection of a simple value -->
+    <bean id="emailSender" class="com.sandeeprsuthar.springcore.p01_xml_ioc.EmailSender">
+        <property name="smtpHost" value="smtp.ddu.ac.in"/>
+    </bean>
+
+    <!-- constructor injection of a simple value -->
+    <bean id="smsSender" class="com.sandeeprsuthar.springcore.p01_xml_ioc.SmsSender">
+        <constructor-arg value="DDUNAD"/>
+    </bean>
+
+    <!-- constructor injection of another bean (ref) + setter injection of a value -->
+    <bean id="emailNotifier" class="com.sandeeprsuthar.springcore.p01_xml_ioc.NotificationService">
+        <constructor-arg ref="emailSender"/>
+        <property name="collegeName" value="DDU Nadiad"/>
+    </bean>
+
+    <bean id="smsNotifier" class="com.sandeeprsuthar.springcore.p01_xml_ioc.NotificationService">
+        <constructor-arg ref="smsSender"/>
+        <property name="collegeName" value="DDU"/>
+    </bean>
+</beans>

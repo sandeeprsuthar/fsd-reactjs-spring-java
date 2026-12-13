@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<!-- Shown after a valid submission (flash attribute "app"). Author: sandeeprsuthar -->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Application received')}"></head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+<main th:object="${app}">
+    <p class="success">Application submitted successfully!</p>
+    <h1 th:text="|Thank you, *{fullName}|">Thank you</h1>
+    <div class="card">
+        <p>Roll number: <strong th:text="*{rollNo}"></strong> | Email: <span th:text="*{email}"></span> | Mobile: <span th:text="*{mobile}"></span></p>
+        <p>Domain: <span th:text="${domains[app.domain]}"></span> for <span th:text="*{durationMonths}"></span> months,
+            starting <span th:text="${#temporals.format(app.startDate, 'dd MMM yyyy')}"></span></p>
+        <p>CGPA <span th:text="${#numbers.formatDecimal(app.cgpa, 1, 2)}"></span>
+            <span class="badge" th:if="${app.cgpa >= 8.5}">Fast-track interview</span>
+            <span class="badge" th:unless="${app.cgpa >= 8.5}">Online test round</span></p>
+        <p>Password stored? <span th:text="${app.password != null} ? 'yes (never shown)' : 'no'"></span></p>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-mapping PUBLIC
+        "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+        "http://www.hibernate.org/dtd/hibernate-mapping-3.0.dtd">
+<!--
+  P01 - XML mapping file: maps the plain Java class Student to the table "students".
+  (P02 onwards does the same job with JPA annotations inside the class.)
+  Author: sandeeprsuthar
+-->
+<hibernate-mapping package="com.sandeeprsuthar.hibernate.p01_xml_config">
+    <class name="Student" table="students">
+        <id name="id" column="student_id">
+            <generator class="identity"/>
+        </id>
+        <property name="enrollmentNo" column="enrollment_no" length="10" not-null="true" unique="true"/>
+        <property name="name" column="full_name" length="60" not-null="true"/>
+        <property name="branch" length="5"/>
+        <property name="cgpa"/>
+    </class>
+</hibernate-mapping>
