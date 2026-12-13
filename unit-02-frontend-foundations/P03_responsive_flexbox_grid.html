@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<!--
+  P03 - Responsive layout with Flexbox, CSS Grid and media queries: an online store page.
+    Flexbox : one-dimensional layout (the navigation bar, the card footer)
+    Grid    : two-dimensional layout (the product grid with auto-fit columns)
+    @media  : different rules for phones (<= 600px), tablets and desktops
+  Resize the browser, or open DevTools > Toggle device toolbar (Ctrl+Shift+M) to test phone sizes.
+  Author: sandeeprsuthar
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="sandeeprsuthar">
+  <title>P03 - Responsive store</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, Arial, sans-serif; background: #f1f5f9; }
+    .navbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 24px; background: #0f172a; color: #fff; }
+    .navbar nav { display: flex; gap: 16px; }
+    .navbar a { color: #cbd5e1; text-decoration: none; }
+    .hero { padding: 24px; text-align: center; background: linear-gradient(90deg, #1e40af, #7c3aed); color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; padding: 24px; }
+    .product { background: #fff; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+    .thumb { height: 90px; display: grid; place-items: center; font-size: 34px; }
+    .product h3 { margin: 8px 12px 0; font-size: 16px; }
+    .product .footer { margin-top: auto; display: flex; justify-content: space-between; align-items: center; padding: 12px; }
+    .price { font-weight: bold; color: #166534; }
+    button { background: #1e40af; color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; }
+    .layout-info { text-align: center; color: #475569; padding-bottom: 16px; }
+    @media (max-width: 600px) {                    /* phones */
+      .navbar { flex-direction: column; gap: 8px; }
+      .hero h1 { font-size: 22px; }
+      .grid { padding: 12px; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <strong>ShopKart</strong>
+    <nav><a href="#">Home</a><a href="#">Deals</a><a href="#">Cart (0)</a></nav>
+  </header>
+  <section class="hero"><h1>Exam season sale</h1><p>Up to 40% off on books and gadgets</p></section>
+  <main class="grid" id="grid"></main>
+  <p class="layout-info" id="info"></p>
+
+  <script>
+    const items = [["📚", "Java Book", 650, "#fef3c7"], ["🖱️", "Mouse", 899, "#dbeafe"], ["⌨️", "Keyboard", 3499, "#ede9fe"],
+                   ["🎧", "Headphones", 1999, "#dcfce7"], ["💻", "Laptop Stand", 1299, "#fee2e2"], ["🖊️", "Gel Pens", 120, "#e0f2fe"]];
+    const grid = document.getElementById("grid");
+    grid.innerHTML = items.map(([icon, name, price, bg]) => `
+      <article class="product">
+        <div class="thumb" style="background:${bg}">${icon}</div>
+        <h3>${name}</h3>
+        <div class="footer"><span class="price">Rs. ${price}</span><button>Add</button></div>
+      </article>`).join("");
+
+    function report() {
+      const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+      const text = `Viewport ${window.innerWidth}px wide -> ${cols} product column(s), navbar direction: ${getComputedStyle(document.querySelector(".navbar")).flexDirection}`;
+      document.getElementById("info").textContent = text;
+      console.log(text);
+    }
+    report();
+    window.addEventListener("resize", report);
+  </script>
+</body>
+</html>
+
+<!--
+=================================== OUTPUT ===================================
+Open: P03_responsive_flexbox_grid.html  (VS Code: right-click > Open with Live Server)
+Screenshot(s): screenshots/P03_responsive_flexbox_grid_desktop.png, screenshots/P03_responsive_flexbox_grid_phone.png
+--------------------------------------------------------------------------------
+Browser console:
+  Viewport 1100px wide -> 4 product column(s), navbar direction: row
+  Viewport 420px wide -> 1 product column(s), navbar direction: column
+  Viewport 420px wide -> 1 product column(s), navbar direction: column
+-->

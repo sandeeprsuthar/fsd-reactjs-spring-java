@@ -1,0 +1,28 @@
+/* Shared styles for the React practicals. Author: sandeeprsuthar */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, "Segoe UI", Arial, sans-serif; color: #0f172a; background: #f8fafc; }
+.layout { display: flex; min-height: 100vh; }
+.sidebar { width: 250px; background: #1e293b; padding: 14px; display: flex; flex-direction: column; gap: 2px; }
+.sidebar h2 { color: #fff; font-size: 16px; margin: 0 0 8px; }
+.sidebar a { color: #cbd5e1; text-decoration: none; font-size: 13px; padding: 5px 8px; border-radius: 6px; }
+.sidebar a.active { background: #3b82f6; color: #fff; }
+.content { flex: 1; padding: 20px 28px; }
+h1 { margin-top: 0; font-size: 24px; }
+.card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin: 10px 0; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+button { padding: 6px 12px; border: 1px solid #94a3b8; border-radius: 6px; background: #fff; cursor: pointer; }
+button.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+button.danger { background: #dc2626; border-color: #dc2626; color: #fff; }
+input, select { padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 6px; }
+label { display: block; font-size: 13px; font-weight: 600; margin-top: 8px; }
+.error { color: #dc2626; font-size: 12px; }
+.ok { color: #16a34a; font-weight: 600; }
+.muted { color: #64748b; font-size: 13px; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; background: #e0e7ff; color: #3730a3; }
+.log { background: #0f172a; color: #a7f3d0; font-family: Consolas, monospace; font-size: 12px; padding: 10px; border-radius: 8px; white-space: pre-wrap; max-height: 220px; overflow: auto; }
+table { border-collapse: collapse; background: #fff; }
+th, td { border: 1px solid #cbd5e1; padding: 6px 10px; text-align: left; font-size: 14px; }
+th { background: #e0e7ff; }
+.dark { background: #0f172a; color: #e2e8f0; }
+.dark .card { background: #1e293b; border-color: #334155; }

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<!--
+  P01 front-end: the presentation layer. Plain HTML + CSS + JavaScript that calls the REST API.
+  Author: sandeeprsuthar
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="author" content="sandeeprsuthar">
+  <title>Course registration - mini full stack</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 24px; background: #f8fafc; }
+    .layers { display: flex; gap: 8px; margin-bottom: 16px; font-size: 13px; }
+    .layers span { padding: 6px 10px; border-radius: 6px; color: #fff; }
+    table { border-collapse: collapse; background: #fff; min-width: 560px; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px 10px; } th { background: #e0e7ff; }
+    .full { color: #b91c1c; font-weight: 600; }
+    form { margin-top: 16px; display: flex; gap: 6px; }
+    input { padding: 6px; } button { padding: 6px 12px; }
+    #msg { margin-top: 8px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>Elective course registration</h1>
+  <div class="layers"><span style="background:#2563eb">Browser: HTML/CSS/JS</span> → <span style="background:#7c3aed">Node.js REST API</span> → <span style="background:#059669">db.json</span></div>
+  <table><thead><tr><th>Code</th><th>Title</th><th>Credits</th><th>Seats</th></tr></thead><tbody id="rows"></tbody></table>
+  <form id="form">
+    <input id="code" placeholder="Code e.g. IT604" required size="10">
+    <input id="title" placeholder="Course title" required>
+    <input id="credits" type="number" min="1" max="6" value="4" style="width:60px">
+    <button>Add course</button>
+  </form>
+  <div id="msg"></div>
+  <script src="app.js"></script>
+</body>
+</html>

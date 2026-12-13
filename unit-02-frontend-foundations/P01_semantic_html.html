@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<!--
+  P01 - Semantic HTML: a department web page built with meaningful tags.
+  Semantic tags describe WHAT the content is (header, nav, main, article, section, aside, footer,
+  figure, time, address...) instead of plain <div>s. Benefits: accessibility (screen readers),
+  SEO (search engines), and cleaner, easier-to-style code.
+  Open with VS Code > Live Server. Press F12 > Elements to see the document tree.
+  Author: sandeeprsuthar
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Department of Information Technology, DDU Nadiad">
+  <meta name="author" content="sandeeprsuthar">
+  <title>P01 - Semantic HTML | Department of IT</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 0; color: #1f2937; line-height: 1.5; }
+    header, footer { background: #1e3a8a; color: #fff; padding: 12px 24px; }
+    nav ul { list-style: none; display: flex; gap: 18px; padding: 0; margin: 6px 0 0; }
+    nav a { color: #bfdbfe; text-decoration: none; }
+    .layout { display: grid; grid-template-columns: 1fr 260px; gap: 24px; padding: 16px 24px; }
+    article { border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
+    aside { background: #f1f5f9; padding: 12px; border-radius: 8px; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #cbd5e1; padding: 4px 8px; text-align: left; }
+    figure { margin: 0; } figcaption { font-size: 13px; color: #64748b; }
+    mark { background: #fde68a; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Department of Information Technology</h1>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#news">News</a></li>
+        <li><a href="#courses">Courses</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <main>
+      <section id="news">
+        <h2>Latest news</h2>
+        <article>
+          <h3>Hackathon 2026 results announced</h3>
+          <p>Published <time datetime="2026-12-10">10 December 2026</time>. Team <strong>Code Crafters</strong> won the
+            <mark>first prize</mark> for a full stack attendance system built with React and Spring Boot.</p>
+        </article>
+        <article>
+          <h3>Guest lecture on Spring Security</h3>
+          <p>Published <time datetime="2026-12-05">5 December 2026</time>. Topics: filter chain, JWT and OAuth2.</p>
+        </article>
+      </section>
+
+      <section id="courses">
+        <h2>Semester VI electives</h2>
+        <table>
+          <caption>Elective courses and credits</caption>
+          <thead><tr><th scope="col">Code</th><th scope="col">Course</th><th scope="col">Credits</th></tr></thead>
+          <tbody>
+            <tr><td>IT601</td><td>Full Stack Development</td><td>5</td></tr>
+            <tr><td>IT602</td><td>Machine Learning</td><td>5</td></tr>
+            <tr><td>IT603</td><td>Cloud Computing</td><td>4</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="contact">
+        <h2>Contact form</h2>
+        <form>
+          <fieldset>
+            <legend>Your details</legend>
+            <label for="name">Name</label> <input id="name" name="name" required>
+            <label for="email">Email</label> <input id="email" type="email" name="email" required>
+            <button type="submit">Send</button>
+          </fieldset>
+        </form>
+      </section>
+    </main>
+
+    <aside aria-label="Quick links">
+      <h2>Quick links</h2>
+      <figure>
+        <svg width="220" height="90" role="img" aria-label="Lab building illustration">
+          <rect x="10" y="30" width="200" height="55" fill="#93c5fd"/><polygon points="10,30 110,5 210,30" fill="#1e40af"/>
+        </svg>
+        <figcaption>Figure 1: IT lab building</figcaption>
+      </figure>
+      <details>
+        <summary>Exam timetable</summary>
+        <p>Theory exams start on 18 January 2027.</p>
+      </details>
+    </aside>
+  </div>
+
+  <footer>
+    <address>Dharmsinh Desai University, College Road, Nadiad, Gujarat</address>
+    <small>&copy; 2026 Department of IT - page by sandeeprsuthar</small>
+  </footer>
+
+  <script>
+    // Count the semantic landmarks so the console output shows the page structure.
+    const tags = ["header", "nav", "main", "section", "article", "aside", "footer", "figure", "time", "address"];
+    tags.forEach(t => console.log(`<${t}> elements: ${document.querySelectorAll(t).length}`));
+    console.log("Headings outline:", [...document.querySelectorAll("h1, h2, h3")].map(h => h.tagName + " " + h.textContent).join(" | "));
+  </script>
+</body>
+</html>
+
+<!--
+=================================== OUTPUT ===================================
+Open: P01_semantic_html.html  (VS Code: right-click > Open with Live Server)
+Screenshot(s): screenshots/P01_semantic_html.png
+--------------------------------------------------------------------------------
+Browser console:
+  <header> elements: 1
+  <nav> elements: 1
+  <main> elements: 1
+  <section> elements: 3
+  <article> elements: 2
+  <aside> elements: 1
+  <footer> elements: 1
+  <figure> elements: 1
+  <time> elements: 2
+  <address> elements: 1
+  Headings outline: H1 Department of Information Technology | H2 Latest news | H3 Hackathon 2026 results announced | H3 Guest lecture on Spring Security | H2 Semester VI electives | H2 Contact form | H2 Quick links
+-->

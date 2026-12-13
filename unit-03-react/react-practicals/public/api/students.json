@@ -1,0 +1,8 @@
+[
+  { "id": 1, "enrollment": "22IT001", "name": "Sandeep Suthar", "branch": "IT", "cgpa": 8.75, "city": "Nadiad" },
+  { "id": 2, "enrollment": "22IT002", "name": "Priya Shah", "branch": "IT", "cgpa": 9.10, "city": "Anand" },
+  { "id": 3, "enrollment": "22CE003", "name": "Rahul Patel", "branch": "CE", "cgpa": 6.40, "city": "Vadodara" },
+  { "id": 4, "enrollment": "22IT004", "name": "Kavya Joshi", "branch": "IT", "cgpa": 8.05, "city": "Ahmedabad" },
+  { "id": 5, "enrollment": "22EC005", "name": "Mehul Desai", "branch": "EC", "cgpa": 7.20, "city": "Surat" },
+  { "id": 6, "enrollment": "22CE006", "name": "Ananya Rao", "branch": "CE", "cgpa": 9.45, "city": "Nadiad" }
+]

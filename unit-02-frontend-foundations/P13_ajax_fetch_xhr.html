@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<!--
+  P13 - AJAX (Asynchronous JavaScript And XML): update part of a page without reloading it.
+  Three ways to make the same request for data/products.json:
+    1. XMLHttpRequest (the original AJAX API, callbacks)
+    2. fetch() with promises
+    3. fetch() with async/await + AbortController (cancel a request) + query search with debounce
+  Real world: a live product search box like an e-commerce site.
+  Note: open through a web server (VS Code Live Server). fetch() does not work with file:// pages.
+  Author: sandeeprsuthar
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="author" content="sandeeprsuthar">
+  <title>P13 - AJAX with XMLHttpRequest and fetch</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 24px; max-width: 760px; }
+    input { padding: 8px; width: 320px; }
+    ul { list-style: none; padding: 0; }
+    li { padding: 6px 10px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; }
+    .muted { color: #64748b; font-size: 14px; }
+    button { padding: 6px 10px; margin-right: 6px; }
+  </style>
+</head>
+<body>
+  <h1>Live product search</h1>
+  <button id="xhrBtn">Load with XMLHttpRequest</button>
+  <button id="fetchBtn">Load with fetch</button>
+  <p class="muted" id="how"></p>
+  <input id="search" placeholder="Type to search products (e.g. book)" autocomplete="off">
+  <p class="muted" id="count"></p>
+  <ul id="results"></ul>
+
+  <script>
+    const show = (list, how) => {
+      document.getElementById("how").textContent = how;
+      document.getElementById("count").textContent = list.length + " product(s)";
+      document.getElementById("results").innerHTML = list.map(p =>
+        `<li><span>${p.name} <span class="muted">(${p.category})</span></span><strong>Rs. ${p.price}</strong></li>`).join("");
+    };
+
+    // 1) XMLHttpRequest
+    document.getElementById("xhrBtn").addEventListener("click", () => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("GET", "data/products.json");
+      xhr.responseType = "json";
+      xhr.onload = () => {
+        console.log(`XHR: status ${xhr.status}, readyState ${xhr.readyState}, ${xhr.response.length} products`);
+        show(xhr.response, "Loaded with XMLHttpRequest (onload callback)");
+      };
+      xhr.onerror = () => console.error("XHR network error");
+      xhr.send();
+    });
+
+    // 2) fetch with promises
+    document.getElementById("fetchBtn").addEventListener("click", () => {
+      fetch("data/products.json")
+        .then(res => { console.log("fetch: status", res.status, "content-type", res.headers.get("content-type")); return res.json(); })
+        .then(list => show(list, "Loaded with fetch().then()"));
+    });
+
+    // 3) async/await search with debounce + AbortController
+    let controller, timer;
+    async function search(term) {
+      controller?.abort();                                   // cancel the previous request if still running
+      controller = new AbortController();
+      try {
+        const res = await fetch("data/products.json?q=" + encodeURIComponent(term), { signal: controller.signal });
+        const all = await res.json();
+        const hits = all.filter(p => p.name.toLowerCase().includes(term.toLowerCase()) || p.category.toLowerCase().includes(term.toLowerCase()));
+        show(hits, `Search "${term}" with fetch + async/await`);
+        console.log(`search("${term}") -> ${hits.map(h => h.name).join(", ") || "no results"}`);
+      } catch (e) {
+        if (e.name === "AbortError") console.log(`search("${term}") cancelled - a newer search started`);
+        else console.error(e);
+      }
+    }
+    document.getElementById("search").addEventListener("input", e => {
+      clearTimeout(timer);                                   // debounce: wait until typing pauses for 300 ms
+      timer = setTimeout(() => search(e.target.value.trim()), 300);
+    });
+  </script>
+</body>
+</html>
+
+<!--
+=================================== OUTPUT ===================================
+Open: P13_ajax_fetch_xhr.html  (VS Code: right-click > Open with Live Server)
+Screenshot(s): screenshots/P13_ajax_fetch_xhr.png
+User actions performed: clicked #xhrBtn; clicked #fetchBtn; typed 'book' into #search
+--------------------------------------------------------------------------------
+Browser console:
+  XHR: status 200, readyState 4, 8 products
+  fetch: status 200 content-type application/json
+  search("book") -> A4 Notebook (pack of 5), Java: The Complete Reference, Learning React
+-->

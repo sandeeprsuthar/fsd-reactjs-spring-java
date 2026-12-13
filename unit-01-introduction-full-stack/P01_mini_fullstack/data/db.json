@@ -1,0 +1,7 @@
+{
+  "courses": [
+    { "id": 1, "code": "IT601", "title": "Full Stack Development", "credits": 5, "seats": 60, "enrolled": 54 },
+    { "id": 2, "code": "IT602", "title": "Machine Learning", "credits": 5, "seats": 60, "enrolled": 60 },
+    { "id": 3, "code": "IT603", "title": "Cloud Computing", "credits": 4, "seats": 40, "enrolled": 22 }
+  ]
+}

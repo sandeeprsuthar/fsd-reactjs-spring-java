@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<!--
+  P15 - Real world: a product catalog and cart with HTML, CSS (grid) and JavaScript only.
+  Loads data/products.json with async/await, then: filter by category, sort, search, add to cart,
+  change quantity, totals with GST, out-of-stock handling, and a cart badge.
+  Shows everything from unit 2 working together - and why React (unit 3) makes this easier.
+  Author: sandeeprsuthar
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="author" content="sandeeprsuthar">
+  <title>P15 - Product catalog</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, Arial, sans-serif; margin: 0; background: #f8fafc; }
+    header { background: #0f172a; color: #fff; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; }
+    .badge { background: #f59e0b; color: #111; border-radius: 999px; padding: 2px 8px; font-weight: bold; }
+    .toolbar { display: flex; gap: 10px; padding: 12px 24px; flex-wrap: wrap; }
+    .toolbar input, .toolbar select { padding: 6px; }
+    .page { display: grid; grid-template-columns: 1fr 300px; gap: 16px; padding: 0 24px 24px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+    .card { background: #fff; border-radius: 10px; padding: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); display: flex; flex-direction: column; gap: 6px; }
+    .card .price { font-weight: bold; color: #166534; } .card .stars { color: #f59e0b; font-size: 13px; }
+    .card button { margin-top: auto; padding: 6px; border: 0; border-radius: 6px; background: #1e40af; color: #fff; }
+    .card button:disabled { background: #cbd5e1; color: #475569; }
+    aside { background: #fff; border-radius: 10px; padding: 12px; height: fit-content; }
+    aside li { display: flex; justify-content: space-between; align-items: center; margin: 6px 0; font-size: 14px; }
+    aside li button { padding: 0 6px; }
+    .total { border-top: 1px solid #e5e7eb; margin-top: 8px; padding-top: 8px; }
+  </style>
+</head>
+<body>
+  <header><strong>DDU Store</strong><span>🛒 <span class="badge" id="badge">0</span></span></header>
+  <div class="toolbar">
+    <input id="q" placeholder="Search...">
+    <select id="cat"><option value="">All categories</option></select>
+    <select id="sort"><option value="name">Sort by name</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="rating">Top rated</option></select>
+  </div>
+  <div class="page">
+    <main class="grid" id="grid"></main>
+    <aside><h3>Cart</h3><ul id="cart" style="list-style:none;padding:0"></ul><div class="total" id="total"></div></aside>
+  </div>
+
+  <script>
+    let products = [];
+    const cart = new Map();                                    // productId -> qty
+    const inr = n => "Rs. " + n.toLocaleString("en-IN", { minimumFractionDigits: 2 });
+
+    async function init() {
+      products = await (await fetch("data/products.json")).json();
+      [...new Set(products.map(p => p.category))].forEach(c => document.getElementById("cat").add(new Option(c, c)));
+      ["q", "cat", "sort"].forEach(id => document.getElementById(id).addEventListener("input", renderGrid));
+      renderGrid();
+      renderCart();
+      console.log(`Loaded ${products.length} products in ${new Set(products.map(p => p.category)).size} categories`);
+    }
+
+    function renderGrid() {
+      const q = document.getElementById("q").value.toLowerCase(), cat = document.getElementById("cat").value, sort = document.getElementById("sort").value;
+      const sorters = { name: (a, b) => a.name.localeCompare(b.name), "price-asc": (a, b) => a.price - b.price, "price-desc": (a, b) => b.price - a.price, rating: (a, b) => b.rating - a.rating };
+      const list = products.filter(p => (!cat || p.category === cat) && p.name.toLowerCase().includes(q)).sort(sorters[sort]);
+      document.getElementById("grid").innerHTML = list.map(p => `
+        <div class="card">
+          <strong>${p.name}</strong><span class="stars">${"★".repeat(Math.round(p.rating))} ${p.rating}</span>
+          <span>${p.category}</span><span class="price">${inr(p.price)}</span>
+          <button data-id="${p.id}" ${p.stock === 0 ? "disabled" : ""}>${p.stock === 0 ? "Out of stock" : "Add to cart"}</button>
+        </div>`).join("");
+      if (q || cat || sort !== "name") console.log(`filter q="${q}" category="${cat || "all"}" sort=${sort} -> ${list.map(p => p.name).join(", ")}`);
+    }
+
+    document.getElementById("grid").addEventListener("click", e => {
+      const id = Number(e.target.dataset.id);
+      if (!id) return;
+      const p = products.find(x => x.id === id);
+      if ((cart.get(id) || 0) >= p.stock) { alert(`Only ${p.stock} ${p.name} in stock`); return; }
+      cart.set(id, (cart.get(id) || 0) + 1);
+      console.log(`added ${p.name} -> qty ${cart.get(id)}`);
+      renderCart();
+    });
+
+    document.getElementById("cart").addEventListener("click", e => {
+      const id = Number(e.target.dataset.id), d = Number(e.target.dataset.d);
+      if (!id) return;
+      const q = cart.get(id) + d;
+      q <= 0 ? cart.delete(id) : cart.set(id, q);
+      renderCart();
+    });
+
+    function renderCart() {
+      let subtotal = 0, count = 0;
+      document.getElementById("cart").innerHTML = [...cart].map(([id, qty]) => {
+        const p = products.find(x => x.id === id);
+        subtotal += p.price * qty; count += qty;
+        return `<li><span>${p.name}</span><span><button data-id="${id}" data-d="-1">-</button> ${qty} <button data-id="${id}" data-d="1">+</button></span></li>`;
+      }).join("") || "<li>Your cart is empty</li>";
+      const gst = subtotal * 0.18;
+      document.getElementById("total").innerHTML = `Subtotal ${inr(subtotal)}<br>GST 18% ${inr(gst)}<br><strong>Total ${inr(subtotal + gst)}</strong>`;
+      document.getElementById("badge").textContent = count;
+      if (count) console.log(`cart: ${count} item(s), total ${inr(subtotal + gst)}`);
+    }
+
+    init();
+  </script>
+</body>
+</html>
+
+<!--
+=================================== OUTPUT ===================================
+Open: P15_product_catalog.html  (VS Code: right-click > Open with Live Server)
+Screenshot(s): screenshots/P15_product_catalog.png
+User actions performed: selected 'Books' in #cat; selected 'price-desc' in #sort; clicked button[data-id='104']; clicked button[data-id='104']; selected '' in #cat; clicked button[data-id='102']; clicked #cart button[data-id='104'][data-d='1']
+--------------------------------------------------------------------------------
+Browser console:
+  Loaded 8 products in 3 categories
+  filter q="" category="Books" sort=name -> Java: The Complete Reference, Learning React
+  filter q="" category="Books" sort=price-desc -> Learning React, Java: The Complete Reference
+  added Java: The Complete Reference -> qty 1
+  cart: 1 item(s), total Rs. 767.00
+  added Java: The Complete Reference -> qty 2
+  cart: 2 item(s), total Rs. 1,534.00
+  filter q="" category="all" sort=price-desc -> Mechanical Keyboard, Laptop Stand, Wireless Mouse, Learning React, Java: The Complete Reference, USB-C Cable, A4 Notebook (pack of 5), Gel Pens (10)
+  added Mechanical Keyboard -> qty 1
+  cart: 3 item(s), total Rs. 5,662.82
+  cart: 4 item(s), total Rs. 6,429.82
+-->

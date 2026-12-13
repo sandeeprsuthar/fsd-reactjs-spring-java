@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<!--
+  P03 - A guided tour of the browser Developer Tools (Chrome / Edge / Firefox: press F12).
+  Each button produces something to look at in a different DevTools panel:
+    Elements    : change the DOM and CSS live; see the box model
+    Console     : log levels, groups, tables, timers, assertions, $0 (selected element)
+    Sources     : breakpoints and the debugger statement
+    Network     : requests, status codes, timing, payloads (try "Slow 3G" throttling)
+    Application : localStorage, sessionStorage, cookies
+    Performance : record a slow task and see the long frame
+  Expected errors: the "error: payment failed (demo)" log and the 404 for does-not-exist.json are on purpose.
+  Author: sandeeprsuthar
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="author" content="sandeeprsuthar">
+  <title>P03 - DevTools tour</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 24px; }
+    .panel { border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; margin: 10px 0; }
+    button { padding: 6px 10px; margin: 4px 4px 0 0; }
+    #box { width: 160px; padding: 12px; margin-top: 8px; border: 4px solid #2563eb; background: #dbeafe; }
+  </style>
+</head>
+<body>
+  <h1>Developer Tools tour</h1>
+  <div class="panel"><strong>Console</strong><br>
+    <button id="logs">Log levels</button><button id="table">console.table</button><button id="group">Group + timer</button><button id="assert">console.assert</button></div>
+  <div class="panel"><strong>Elements</strong><br><button id="dom">Change DOM and style</button><div id="box">Inspect me</div></div>
+  <div class="panel"><strong>Network</strong><br><button id="net">Fetch a file + a missing file</button></div>
+  <div class="panel"><strong>Application (storage)</strong><br><button id="store">Save to storage and cookie</button></div>
+  <div class="panel"><strong>Performance</strong><br><button id="slow">Run a slow task (300 ms)</button></div>
+
+  <script>
+    const on = (id, fn) => document.getElementById(id).addEventListener("click", fn);
+    on("logs", () => { console.log("log: normal message"); console.info("info: request started"); console.warn("warn: API is slow"); console.error("error: payment failed (demo)"); console.debug("debug: visible when Verbose is enabled"); });
+    on("table", () => console.table([{ course: "React", hours: 30 }, { course: "Spring Boot", hours: 36 }, { course: "Hibernate", hours: 20 }]));
+    on("group", () => {
+      console.group("Checkout");
+      console.time("checkout");
+      console.log("validate cart"); console.log("charge card"); console.log("send email");
+      console.timeEnd("checkout");
+      console.groupEnd();
+      console.count("checkout clicks");
+    });
+    on("assert", () => { const stock = 0; console.assert(stock > 0, "stock should be positive but is", stock); });
+    on("dom", () => {
+      const box = document.getElementById("box");
+      box.textContent = "Changed by JavaScript";
+      box.style.borderColor = "#16a34a";
+      box.style.background = "#dcfce7";
+      console.log("box size (offsetWidth includes padding + border):", box.offsetWidth, "x", box.offsetHeight);
+    });
+    on("net", async () => {
+      const ok = await fetch("P02_http_basics.mjs");
+      const bad = await fetch("does-not-exist.json");
+      console.log("Network: P02_http_basics.mjs ->", ok.status, "| does-not-exist.json ->", bad.status, "(see both rows in the Network panel)");
+    });
+    on("store", () => {
+      localStorage.setItem("theme", "dark");
+      sessionStorage.setItem("cartId", "C-1001");
+      document.cookie = "lang=en; path=/; max-age=3600";
+      console.log("Storage -> localStorage.theme =", localStorage.getItem("theme"), "| sessionStorage.cartId =", sessionStorage.getItem("cartId"), "| cookie:", document.cookie);
+    });
+    on("slow", () => {
+      const t = performance.now();
+      while (performance.now() - t < 300) { }                    // blocks the main thread on purpose
+      console.log("Slow task took", Math.round(performance.now() - t), "ms - the page could not respond meanwhile");
+    });
+    console.log("Open DevTools (F12), then click the buttons one by one.");
+  </script>
+</body>
+</html>
+
+<!--
+=================================== OUTPUT ===================================
+Open: P03_devtools_tour.html  (VS Code: right-click > Open with Live Server)
+Screenshot(s): screenshots/P03_devtools_tour_devtools_tour.png
+User actions performed: clicked #logs; clicked #table; clicked #group; clicked #assert; clicked #dom; clicked #net; clicked #store; clicked #slow
+--------------------------------------------------------------------------------
+Browser console:
+  Open DevTools (F12), then click the buttons one by one.
+  log: normal message
+  info: request started
+  [warning] warn: API is slow
+  [error] error: payment failed (demo)
+  debug: visible when Verbose is enabled
+  console.table:
+    | course      | hours |
+    | React       | 30    |
+    | Spring Boot | 36    |
+    | Hibernate   | 20    |
+  > Checkout
+    validate cart
+    charge card
+    send email
+    checkout: 0.031005859375 ms
+  checkout clicks: 1
+  stock should be positive but is 0
+  box size (offsetWidth includes padding + border): 192 x 72
+  [error] Failed to load resource: the server responded with a status of 404 (File not found)
+  Network: P02_http_basics.mjs -> 200 | does-not-exist.json -> 404 (see both rows in the Network panel)
+  Storage -> localStorage.theme = dark | sessionStorage.cartId = C-1001 | cookie: lang=en
+  Slow task took 300 ms - the page could not respond meanwhile
+-->

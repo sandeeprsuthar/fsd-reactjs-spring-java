@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<!--
+  P14 - Real world: a to-do (study planner) app with HTML, CSS and vanilla JavaScript.
+  Features: add/complete/delete/edit (double-click), filters (all/active/done), due-date badge,
+  counts, and persistence with localStorage (data survives a page refresh).
+  This is the same app you will rebuild in React (unit 3) to compare the two approaches.
+  Author: sandeeprsuthar
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="author" content="sandeeprsuthar">
+  <title>P14 - Study planner (vanilla JS)</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; background: #eef2ff; display: flex; justify-content: center; padding-top: 30px; margin: 0; }
+    .app { background: #fff; width: 480px; border-radius: 14px; padding: 20px; box-shadow: 0 6px 20px rgba(30,64,175,.15); }
+    form { display: flex; gap: 6px; }
+    input[type=text] { flex: 1; padding: 8px; } input[type=date] { padding: 6px; }
+    button { padding: 8px 12px; border: 0; border-radius: 6px; background: #1e40af; color: #fff; cursor: pointer; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; align-items: center; gap: 8px; padding: 8px; border-bottom: 1px solid #e5e7eb; }
+    li.done span.title { text-decoration: line-through; color: #94a3b8; }
+    .badge { font-size: 12px; padding: 2px 6px; border-radius: 6px; background: #e0f2fe; }
+    .badge.overdue { background: #fee2e2; color: #991b1b; }
+    .del { margin-left: auto; background: #ef4444; padding: 4px 8px; }
+    .filters button { background: #e2e8f0; color: #1e293b; } .filters button.active { background: #1e40af; color: #fff; }
+    footer { display: flex; justify-content: space-between; align-items: center; color: #475569; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h2>📚 Study planner</h2>
+    <form id="form"><input type="text" id="title" placeholder="What do you need to study?" required><input type="date" id="due"><button>Add</button></form>
+    <ul id="list"></ul>
+    <footer><span id="left"></span><span class="filters"><button data-f="all" class="active">All</button> <button data-f="active">Active</button> <button data-f="done">Done</button></span></footer>
+  </div>
+
+  <script>
+    const KEY = "study-planner-v1";
+    const TODAY = "2026-12-13";                       // fixed "today" so the demo output is repeatable
+    let todos = JSON.parse(localStorage.getItem(KEY) || "null") ?? [
+      { id: 1, title: "Revise React hooks", due: "2026-12-12", done: false },
+      { id: 2, title: "Lab 7: Hibernate CRUD", due: "2026-12-20", done: true }
+    ];
+    let filter = "all";
+
+    const save = () => localStorage.setItem(KEY, JSON.stringify(todos));
+    const visible = () => todos.filter(t => filter === "all" || (filter === "done" ? t.done : !t.done));
+
+    function render() {
+      const list = document.getElementById("list");
+      list.innerHTML = "";
+      visible().forEach(t => {
+        const li = document.createElement("li");
+        li.className = t.done ? "done" : "";
+        li.innerHTML = `<input type="checkbox" ${t.done ? "checked" : ""}><span class="title"></span>`
+          + (t.due ? `<span class="badge ${!t.done && t.due < TODAY ? "overdue" : ""}">${t.due < TODAY && !t.done ? "overdue " : "due "}${t.due}</span>` : "")
+          + `<button class="del">✕</button>`;
+        li.querySelector(".title").textContent = t.title;          // textContent: safe for user text
+        li.querySelector("input").addEventListener("change", () => { t.done = !t.done; update("toggled", t); });
+        li.querySelector(".del").addEventListener("click", () => { todos = todos.filter(x => x !== t); update("deleted", t); });
+        li.querySelector(".title").addEventListener("dblclick", () => {
+          const title = prompt("Edit task", t.title);
+          if (title) { t.title = title.trim(); update("edited", t); }
+        });
+        list.append(li);
+      });
+      const left = todos.filter(t => !t.done).length;
+      document.getElementById("left").textContent = `${left} task(s) left of ${todos.length}`;
+    }
+
+    function update(action, t) {
+      save();
+      render();
+      console.log(`${action}: "${t.title}" | saved ${todos.length} task(s) to localStorage`);
+    }
+
+    document.getElementById("form").addEventListener("submit", e => {
+      e.preventDefault();
+      const t = { id: Date.now(), title: document.getElementById("title").value.trim(), due: document.getElementById("due").value, done: false };
+      todos.push(t);
+      e.target.reset();
+      update("added", t);
+    });
+
+    document.querySelector(".filters").addEventListener("click", e => {
+      if (!e.target.dataset.f) return;
+      filter = e.target.dataset.f;
+      document.querySelectorAll(".filters button").forEach(b => b.classList.toggle("active", b === e.target));
+      render();
+      console.log("filter:", filter, "->", visible().map(t => t.title).join(", "));
+    });
+
+    render();
+    console.log("Loaded", todos.length, "task(s)", localStorage.getItem(KEY) ? "from localStorage" : "(first visit, sample data)");
+  </script>
+</body>
+</html>
+
+<!--
+=================================== OUTPUT ===================================
+Open: P14_todo_app_localstorage.html  (VS Code: right-click > Open with Live Server)
+Screenshot(s): screenshots/P14_todo_app_localstorage.png
+User actions performed: typed 'Spring Boot REST lab' into #title; typed '2026-12-18' into #due; clicked #form button; clicked #list li:nth-child(1) input; clicked [data-f=active]
+--------------------------------------------------------------------------------
+Browser console:
+  Loaded 2 task(s) (first visit, sample data)
+  added: "Spring Boot REST lab" | saved 3 task(s) to localStorage
+  toggled: "Revise React hooks" | saved 3 task(s) to localStorage
+  filter: active -> Spring Boot REST lab
+-->

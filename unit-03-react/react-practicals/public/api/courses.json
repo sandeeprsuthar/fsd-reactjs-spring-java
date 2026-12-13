@@ -1,0 +1,5 @@
+[
+  { "id": "react", "title": "React.js", "hours": 30, "level": "Beginner", "mentor": "Prof. Mehta", "topics": ["JSX", "Hooks", "Router", "Redux"] },
+  { "id": "spring-boot", "title": "Spring Boot", "hours": 36, "level": "Intermediate", "mentor": "Prof. Shah", "topics": ["REST", "JPA", "Validation", "Security"] },
+  { "id": "hibernate", "title": "Hibernate ORM", "hours": 20, "level": "Intermediate", "mentor": "Prof. Desai", "topics": ["Mapping", "Relations", "HQL"] }
+]

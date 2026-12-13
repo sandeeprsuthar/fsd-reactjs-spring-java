@@ -1,0 +1,19 @@
+# Author: sandeeprsuthar
+# Node / React
+node_modules/
+dist/
+.vite/
+npm-debug.log*
+
+# Java / Maven / IntelliJ
+target/
+*.class
+.idea/
+*.iml
+out/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json

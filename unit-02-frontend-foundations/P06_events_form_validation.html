@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<!--
+  P06 - Events and form validation in plain JavaScript: a sign-up form.
+    events  : input, change, blur, submit, click, keyup; event object (target, preventDefault)
+    validation: HTML5 attributes (required, pattern, minlength) + custom JavaScript rules
+    UX      : live error messages, password strength meter, show/hide password, disabled submit
+  Author: sandeeprsuthar
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="author" content="sandeeprsuthar">
+  <title>P06 - Events and form validation</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; background: #f1f5f9; display: grid; place-items: center; min-height: 100vh; margin: 0; }
+    form { background: #fff; padding: 24px; border-radius: 12px; width: 360px; box-shadow: 0 4px 16px rgba(0,0,0,.1); }
+    label { display: block; margin-top: 10px; font-weight: 600; }
+    input, select { width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 6px; }
+    input.invalid { border-color: #ef4444; } input.valid { border-color: #22c55e; }
+    .error { color: #dc2626; font-size: 13px; min-height: 16px; }
+    meter { width: 100%; }
+    button { margin-top: 16px; width: 100%; padding: 10px; background: #1e40af; color: #fff; border: 0; border-radius: 6px; }
+    button:disabled { background: #94a3b8; }
+    #result { margin-top: 12px; color: #166534; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <form id="signup" novalidate>
+    <h2>Create account</h2>
+    <label for="username">Username</label>
+    <input id="username" name="username" required minlength="3" pattern="[a-z0-9_]+" placeholder="lowercase, digits, _">
+    <div class="error" id="username-error"></div>
+
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" required>
+    <div class="error" id="email-error"></div>
+
+    <label for="password">Password <small><a href="#" id="toggle">show</a></small></label>
+    <input id="password" name="password" type="password" required>
+    <meter id="strength" min="0" max="4" low="2" high="3" optimum="4" value="0"></meter>
+    <div class="error" id="password-error"></div>
+
+    <label for="branch">Branch</label>
+    <select id="branch" name="branch" required><option value="">-- choose --</option><option>IT</option><option>CE</option><option>EC</option></select>
+    <div class="error" id="branch-error"></div>
+
+    <button id="submitBtn" disabled>Sign up</button>
+    <div id="result"></div>
+  </form>
+
+  <script>
+    const form = document.getElementById("signup");
+    const fields = ["username", "email", "password", "branch"].map(id => document.getElementById(id));
+    const taken = ["admin", "root", "sandeep"];           // pretend these usernames already exist
+
+    function rules(field) {
+      const v = field.value.trim();
+      if (field.validity.valueMissing) return "This field is required";
+      if (field.id === "username") {
+        if (field.validity.tooShort) return "At least 3 characters";
+        if (field.validity.patternMismatch) return "Only lowercase letters, digits and _";
+        if (taken.includes(v)) return `"${v}" is already taken`;
+      }
+      if (field.id === "email" && field.validity.typeMismatch) return "Enter a valid email address";
+      if (field.id === "password" && strength(v) < 3) return "Use 8+ characters with upper case, a digit and a symbol";
+      return "";
+    }
+
+    function strength(p) {
+      return [/.{8,}/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].filter(r => r.test(p)).length;
+    }
+
+    function check(field, show) {
+      const msg = rules(field);
+      if (show) {
+        document.getElementById(field.id + "-error").textContent = msg;
+        field.classList.toggle("invalid", !!msg);
+        field.classList.toggle("valid", !msg);
+      }
+      return !msg;
+    }
+
+    // 'input' fires on every key press; 'blur' when the field loses focus
+    fields.forEach(f => {
+      f.addEventListener("input", () => {
+        if (f.id === "password") document.getElementById("strength").value = strength(f.value);
+        check(f, f.classList.contains("invalid") || f.classList.contains("valid"));
+        document.getElementById("submitBtn").disabled = !fields.every(x => check(x, false));
+      });
+      f.addEventListener("blur", () => check(f, true));
+    });
+
+    document.getElementById("toggle").addEventListener("click", e => {
+      e.preventDefault();                              // stop the link from navigating
+      const p = document.getElementById("password");
+      p.type = p.type === "password" ? "text" : "password";
+      e.target.textContent = p.type === "password" ? "show" : "hide";
+    });
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();                              // stop the page reload; we handle it in JS
+      const ok = fields.map(f => check(f, true)).every(Boolean);
+      const data = Object.fromEntries(new FormData(form));
+      delete data.password;                            // never log passwords
+      console.log("submit ->", ok ? "VALID" : "INVALID", JSON.stringify(data));
+      if (ok) document.getElementById("result").textContent = `Welcome, ${data.username}! Account created.`;
+    });
+
+    // Log every validation message that appears, so the console shows the flow
+    new MutationObserver(list => list.forEach(m => m.target.textContent && console.log(`${m.target.id}: ${m.target.textContent}`)))
+      .observe(form, { subtree: true, childList: true });
+  </script>
+</body>
+</html>
+
+<!--
+=================================== OUTPUT ===================================
+Open: P06_events_form_validation.html  (VS Code: right-click > Open with Live Server)
+Screenshot(s): screenshots/P06_events_form_validation.png
+User actions performed: typed 'sandeep' into #username; pressed Tab in #username; typed 'sandeep_s' into #username; pressed Tab in #username; typed 'sandeep@' into #email; pressed Tab in #email; typed 'sandeep@example.com' into #email; pressed Tab in #email; typed 'abc' into #password; pressed Tab in #password; typed 'Java@2026x' into #password; pressed Tab in #password; selected 'IT' in #branch; clicked #submitBtn
+--------------------------------------------------------------------------------
+Browser console:
+  username-error: "sandeep" is already taken
+  email-error: This field is required
+  email-error: Enter a valid email address
+  email-error: Enter a valid email address
+  password-error: Use 8+ characters with upper case, a digit and a symbol
+  branch-error: This field is required
+  submit -> VALID {"username":"sandeep_s","email":"sandeep@example.com","branch":"IT"}
+  result: Welcome, sandeep_s! Account created.
+-->

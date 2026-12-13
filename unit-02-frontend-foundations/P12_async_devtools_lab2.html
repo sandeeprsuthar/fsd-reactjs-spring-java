@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<!--
+  P12 - Lab experiment 2: a JavaScript app using modern features - arrow functions, promises,
+  async and await - and troubleshooting with the browser's Developer Tools.
+  Real world: a student result portal that loads data with fetch (from data/students.json).
+
+  DevTools exercises (press F12):
+    Console  : read the console.log / console.table / console.time / console.error output
+    Sources  : a `debugger;` statement pauses inside loadResults() when the Debug checkbox is ticked;
+               step over (F10), watch variables, check the call stack
+    Network  : see the request for students.json (status 200) and for missing.json (status 404)
+    Elements : inspect the table rows created by JavaScript
+  Expected error: the 'wrong URL' button deliberately requests a missing file to show a 404 being handled.
+  Author: sandeeprsuthar
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="author" content="sandeeprsuthar">
+  <title>P12 - Async/await and DevTools (Lab 2)</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 24px; }
+    button { padding: 6px 12px; margin-right: 6px; }
+    table { border-collapse: collapse; margin-top: 12px; min-width: 520px; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px 10px; text-align: left; }
+    th { background: #e0e7ff; }
+    .status { margin-top: 10px; font-weight: 600; }
+    .error { color: #b91c1c; } .ok { color: #166534; }
+    .spinner { display: inline-block; width: 14px; height: 14px; border: 3px solid #cbd5e1; border-top-color: #1e40af; border-radius: 50%; animation: spin 1s linear infinite; vertical-align: middle; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <h1>Semester result portal</h1>
+  <label>Branch:
+    <select id="branch"><option value="ALL">All</option><option>IT</option><option>CE</option><option>EC</option></select>
+  </label>
+  <button id="load">Load results (async/await)</button>
+  <button id="loadThen">Load results (.then chain)</button>
+  <button id="broken">Load from wrong URL</button>
+  <label><input type="checkbox" id="debug"> pause in debugger</label>
+  <div class="status" id="status"></div>
+  <table><thead><tr><th>Enrollment</th><th>Name</th><th>Branch</th><th>CGPA</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table>
+
+  <script>
+    const $ = id => document.getElementById(id);                     // arrow helper
+    const delay = ms => new Promise(r => setTimeout(r, ms));          // promise-based sleep
+    const grade = cgpa => (cgpa >= 9 ? "Distinction" : cgpa >= 7 ? "First class" : "Pass");
+
+    const setStatus = (html, cls = "") => { $("status").className = "status " + cls; $("status").innerHTML = html; };
+
+    /** async/await version: reads top to bottom like synchronous code. */
+    async function loadResults(url = "data/students.json") {
+      if ($("debug").checked) debugger;                                // DevTools pauses here when open
+      setStatus('<span class="spinner"></span> Loading...');
+      console.time("loadResults");
+      try {
+        await delay(400);                                              // simulate a slow network
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText} for ${url}`);
+        const students = await res.json();
+        const branch = $("branch").value;
+        const list = students.filter(s => branch === "ALL" || s.branch === branch).sort((a, b) => b.cgpa - a.cgpa);
+        render(list);
+        console.table(list.map(({ enrollment, name, cgpa }) => ({ enrollment, name, cgpa })));
+        setStatus(`Loaded ${list.length} student(s) for ${branch}`, "ok");
+        return list;
+      } catch (err) {
+        console.error("loadResults failed:", err.message);
+        setStatus("Could not load results: " + err.message, "error");
+        render([]);
+      } finally {
+        console.timeEnd("loadResults");
+      }
+    }
+
+    /** The same logic with a promise chain, for comparison. */
+    function loadWithThen() {
+      setStatus('<span class="spinner"></span> Loading...');
+      return delay(400)
+        .then(() => fetch("data/students.json"))
+        .then(res => res.json())
+        .then(students => students.filter(s => s.cgpa >= 8))
+        .then(top => { render(top); setStatus(`.then chain: ${top.length} students with CGPA >= 8`, "ok"); console.log(".then chain done:", top.map(s => s.name).join(", ")); })
+        .catch(err => setStatus(err.message, "error"));
+    }
+
+    const render = list => {
+      $("rows").innerHTML = "";
+      list.forEach(({ enrollment, name, branch, cgpa }) => {
+        const tr = document.createElement("tr");
+        [enrollment, name, branch, cgpa.toFixed(2), grade(cgpa)].forEach(v => tr.insertCell().textContent = v);
+        $("rows").append(tr);
+      });
+    };
+
+    $("load").addEventListener("click", () => loadResults());
+    $("loadThen").addEventListener("click", loadWithThen);
+    $("broken").addEventListener("click", () => loadResults("data/missing.json"));
+    console.log("Page ready. Open DevTools (F12) and click a button.");
+  </script>
+</body>
+</html>
+
+<!--
+=================================== OUTPUT ===================================
+Open: P12_async_devtools_lab2.html  (VS Code: right-click > Open with Live Server)
+Screenshot(s): screenshots/P12_async_devtools_lab2_loaded.png, screenshots/P12_async_devtools_lab2_error.png
+User actions performed: clicked #load; selected 'IT' in #branch; clicked #load; clicked #broken; clicked #loadThen
+--------------------------------------------------------------------------------
+Browser console:
+  Page ready. Open DevTools (F12) and click a button.
+  console.table:
+    | enrollment | name           | cgpa |
+    | 22CE006    | Ananya Rao     | 9.45 |
+    | 22IT002    | Priya Shah     | 9.1  |
+    | 22IT001    | Sandeep Suthar | 8.75 |
+    | 22IT004    | Kavya Joshi    | 8.05 |
+    | 22EC005    | Mehul Desai    | 7.2  |
+    | 22CE003    | Rahul Patel    | 6.4  |
+  loadResults: 405.253173828125 ms
+  console.table:
+    | enrollment | name           | cgpa |
+    | 22IT002    | Priya Shah     | 9.1  |
+    | 22IT001    | Sandeep Suthar | 8.75 |
+    | 22IT004    | Kavya Joshi    | 8.05 |
+  loadResults: 404.8779296875 ms
+  [error] Failed to load resource: the server responded with a status of 404 (File not found)
+  [error] loadResults failed: HTTP 404 File not found for data/missing.json
+  loadResults: 403.47900390625 ms
+  .then chain done: Sandeep Suthar, Priya Shah, Kavya Joshi, Ananya Rao
+-->

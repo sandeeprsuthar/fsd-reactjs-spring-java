@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<!--
+  P05 - Lab experiment 1: a JavaScript app that manipulates DOM nodes and their attributes using the
+  DOM API, inside a page built with HTML and CSS. Real world: a student notice board.
+
+  DOM API used:
+    select   : getElementById, querySelector, querySelectorAll, closest
+    create   : createElement, createTextNode, cloneNode, append, prepend, before, insertAdjacentHTML
+    remove   : remove, replaceWith
+    attributes: getAttribute, setAttribute, removeAttribute, hasAttribute, dataset (data-*), id
+    classes  : classList.add / remove / toggle / contains
+    style    : element.style.*
+    traversal: parentElement, children, firstElementChild, nextElementSibling
+  Author: sandeeprsuthar
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="author" content="sandeeprsuthar">
+  <title>P05 - DOM API (Lab 1)</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; margin: 24px; background: #f8fafc; }
+    form { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    input, select { padding: 6px; }
+    button { padding: 6px 12px; cursor: pointer; }
+    #board { list-style: none; padding: 0; }
+    .notice { background: #fff; border-left: 6px solid #3b82f6; margin: 8px 0; padding: 10px 12px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .notice[data-priority="high"] { border-color: #ef4444; }
+    .notice.pinned { background: #fef9c3; }
+    .notice.done .text { text-decoration: line-through; color: #94a3b8; }
+    .actions button { margin-left: 4px; }
+    #stats { color: #475569; }
+  </style>
+</head>
+<body>
+  <h1>Notice board</h1>
+  <form id="noticeForm">
+    <input id="text" placeholder="Notice text" required size="40">
+    <select id="priority"><option value="normal">Normal</option><option value="high">High</option></select>
+    <button type="submit">Add notice</button>
+    <button type="button" id="sortBtn">High priority first</button>
+  </form>
+  <p id="stats"></p>
+  <ul id="board">
+    <li class="notice" data-id="1" data-priority="normal"><span class="text">Library closes at 6 PM on Saturday</span></li>
+  </ul>
+
+  <script>
+    const board = document.getElementById("board");
+    const form = document.querySelector("#noticeForm");
+    let nextId = 2;
+
+    /** Builds a notice <li> purely with DOM methods (no innerHTML for user text - safe from HTML injection). */
+    function createNotice(text, priority) {
+      const li = document.createElement("li");
+      li.className = "notice";
+      li.dataset.id = nextId++;                      // becomes data-id="..."
+      li.setAttribute("data-priority", priority);
+      li.title = "Added " + new Date().toLocaleDateString("en-IN");
+      const span = document.createElement("span");
+      span.className = "text";
+      span.append(document.createTextNode(text));
+      li.append(span, actions());
+      return li;
+    }
+
+    function actions() {
+      const box = document.createElement("span");
+      box.className = "actions";
+      box.insertAdjacentHTML("beforeend", '<button data-action="pin">Pin</button><button data-action="done">Done</button><button data-action="delete">Delete</button>');
+      return box;
+    }
+
+    // Give the notice that was already in the HTML its buttons
+    board.firstElementChild.append(actions());
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const text = document.getElementById("text").value.trim();
+      const priority = document.getElementById("priority").value;
+      const li = createNotice(text, priority);
+      priority === "high" ? board.prepend(li) : board.append(li);
+      console.log(`Added notice #${li.dataset.id} (${priority}): "${text}"`);
+      form.reset();
+      update();
+    });
+
+    // Event delegation: ONE listener on the list handles every button, even ones added later
+    board.addEventListener("click", e => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const li = btn.closest(".notice");
+      const action = btn.dataset.action;
+      if (action === "pin") {
+        li.classList.toggle("pinned");
+        board.prepend(li);
+        btn.textContent = li.classList.contains("pinned") ? "Unpin" : "Pin";
+      } else if (action === "done") {
+        li.classList.toggle("done");
+        li.toggleAttribute("aria-checked");
+      } else if (action === "delete") {
+        li.remove();
+      }
+      console.log(`Notice #${li.dataset.id}: ${action} -> classes now "${li.className}"`);
+      update();
+    });
+
+    document.getElementById("sortBtn").addEventListener("click", () => {
+      const items = [...board.children].sort((a, b) => (b.dataset.priority === "high") - (a.dataset.priority === "high"));
+      items.forEach(li => board.append(li));          // append moves an existing node
+      console.log("Sorted:", items.map(li => li.dataset.priority).join(", "));
+    });
+
+    function update() {
+      const all = board.querySelectorAll(".notice");
+      const high = board.querySelectorAll('[data-priority="high"]').length;
+      const done = board.querySelectorAll(".done").length;
+      const stats = document.getElementById("stats");
+      stats.textContent = `${all.length} notices, ${high} high priority, ${done} done`;
+      stats.style.fontWeight = high > 0 ? "bold" : "normal";
+    }
+    update();
+
+    // Traversal and attribute inspection printed for learning
+    const first = board.firstElementChild;
+    console.log("First notice text:", first.querySelector(".text").textContent);
+    console.log("Its attributes:", [...first.attributes].map(a => `${a.name}="${a.value}"`).join(" "));
+    console.log("Parent of the list:", board.parentElement.tagName, "| next sibling of the form:", form.nextElementSibling.id);
+  </script>
+</body>
+</html>
+
+<!--
+=================================== OUTPUT ===================================
+Open: P05_dom_api_lab1.html  (VS Code: right-click > Open with Live Server)
+Screenshot(s): screenshots/P05_dom_api_lab1.png
+User actions performed: typed 'Hackathon registration closes on Friday' into #text; selected 'high' in #priority; clicked button[type=submit]; typed 'Bring lab journal for Lab 1' into #text; selected 'normal' in #priority; clicked button[type=submit]; clicked li[data-id='1'] [data-action=done]; clicked li[data-id='3'] [data-action=pin]; clicked #sortBtn
+--------------------------------------------------------------------------------
+Browser console:
+  First notice text: Library closes at 6 PM on Saturday
+  Its attributes: class="notice" data-id="1" data-priority="normal"
+  Parent of the list: BODY | next sibling of the form: stats
+  Added notice #2 (high): "Hackathon registration closes on Friday"
+  Added notice #3 (normal): "Bring lab journal for Lab 1"
+  Notice #1: done -> classes now "notice done"
+  Notice #3: pin -> classes now "notice pinned"
+  Sorted: high, normal, normal
+-->
